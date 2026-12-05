@@ -1,0 +1,2449 @@
+{
+  "info": {
+    "name": "SGRA | Servicio de refuerzos (GA-TL-03)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejemplos del contrato openapi.yaml. Seleccione el entorno SGRA local. Use un JWT del rol y usuario de cada caso para ejecutar contra un servidor. Los ejemplos se pueden leer sin ejecutar las solicitudes. Para enviar el ejemplo multipart, seleccione un archivo local permitido."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Registrar una solicitud de refuerzo",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/solicitudes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "solicitudes"
+          ]
+        },
+        "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "solicitud-pruebas-rest-20261204"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "200 reintento",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"PENDIENTE\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": []\n}"
+        },
+        {
+          "name": "201 individual",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"PENDIENTE\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": []\n}"
+        },
+        {
+          "name": "201 grupalConArchivo",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "datos",
+                  "type": "text",
+                  "value": "{\"asignaturaId\": 701, \"tipo\": \"GRUPAL\", \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\", \"horarioPreferido\": {\"fecha\": \"2026-12-09\", \"horaInicio\": \"14:00\", \"horaFin\": \"16:00\"}, \"participantesIds\": [\"62634a41-fe1a-4a5b-9b2a-e9bcf9a05636\"]}",
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": "guia-pruebas-rest.pdf",
+                  "contentType": "application/pdf"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-grupal-rest-20261204"
+              }
+            ]
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/solicitudes/06cc8703-1cb5-4973-bb22-e2b135dc49aa"
+            }
+          ],
+          "body": "{\n  \"id\": \"06cc8703-1cb5-4973-bb22-e2b135dc49aa\",\n  \"estado\": \"PENDIENTE\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"GRUPAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": [\n    {\n      \"id\": \"62634a41-fe1a-4a5b-9b2a-e9bcf9a05636\",\n      \"nombre\": \"Emilio Véliz Mera\"\n    }\n  ],\n  \"archivoApoyo\": {\n    \"nombre\": \"guia-pruebas-rest.pdf\",\n    \"tipoMime\": \"application/pdf\",\n    \"tamanoBytes\": 184230\n  }\n}"
+        },
+        {
+          "name": "400 error",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"REST\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Corrija los datos de la solicitud.\",\n  \"ruta\": \"/api/v1/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"motivo\",\n      \"motivo\": \"Debe tener al menos 10 caracteres sin espacios en los extremos.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 error",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer realm=\"sgra\""
+            }
+          ],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token válido.\",\n  \"ruta\": \"/api/v1/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "403 error",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Se requiere el rol ESTUDIANTE.\",\n  \"ruta\": \"/api/v1/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "404 error",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 9999,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la asignatura.\",\n  \"ruta\": \"/api/v1/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "409 error",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Quiero revisar diseño de controladores REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CONFLICTO\",\n  \"mensaje\": \"La clave ya está vinculada a una solicitud distinta.\",\n  \"ruta\": \"/api/v1/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "500 error",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo completar la operación.\",\n  \"ruta\": \"/api/v1/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "503 error",
+          "originalRequest": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            },
+            "description": "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 701,\n  \"tipo\": \"INDIVIDUAL\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "solicitud-pruebas-rest-20261204"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SERVICIO_ACADEMICO_NO_DISPONIBLE\",\n  \"mensaje\": \"La verificación académica no está disponible.\",\n  \"ruta\": \"/api/v1/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Listar solicitudes de una asignatura",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/asignaturas/:asignaturaId/solicitudes?page=0&size=20&estado=PENDIENTE&tipo=INDIVIDUAL",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "asignaturas",
+            ":asignaturaId",
+            "solicitudes"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            },
+            {
+              "key": "estado",
+              "value": "PENDIENTE"
+            },
+            {
+              "key": "tipo",
+              "value": "INDIVIDUAL"
+            }
+          ],
+          "variable": [
+            {
+              "key": "asignaturaId",
+              "value": "701"
+            }
+          ]
+        },
+        "description": "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "200 conResultados",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/asignaturas/:asignaturaId/solicitudes?page=0&size=20&estado=PENDIENTE&tipo=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "asignaturas",
+                ":asignaturaId",
+                "solicitudes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "estado",
+                  "value": "PENDIENTE"
+                },
+                {
+                  "key": "tipo",
+                  "value": "INDIVIDUAL"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "asignaturaId",
+                  "value": "701"
+                }
+              ]
+            },
+            "description": "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"items\": [\n    {\n      \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n      \"estado\": \"PENDIENTE\",\n      \"asignatura\": {\n        \"id\": 701,\n        \"nombre\": \"Aplicaciones Distribuidas\",\n        \"paralelo\": \"A\"\n      },\n      \"solicitante\": {\n        \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n        \"nombre\": \"Daniela Paredes Vera\"\n      },\n      \"docente\": {\n        \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n        \"nombre\": \"Marco Cedeño Ruiz\",\n        \"correo\": \"marco.cedeno@example.edu\"\n      },\n      \"tipo\": \"INDIVIDUAL\",\n      \"creadaEn\": \"2026-12-04T16:30:00-05:00\"\n    }\n  ],\n  \"page\": 0,\n  \"size\": 20,\n  \"totalElements\": 1,\n  \"totalPages\": 1\n}"
+        },
+        {
+          "name": "200 sinCoincidencias",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/asignaturas/:asignaturaId/solicitudes?page=0&size=20&estado=REALIZADA&tipo=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "asignaturas",
+                ":asignaturaId",
+                "solicitudes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "estado",
+                  "value": "REALIZADA"
+                },
+                {
+                  "key": "tipo",
+                  "value": "INDIVIDUAL"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "asignaturaId",
+                  "value": "701"
+                }
+              ]
+            },
+            "description": "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"items\": [],\n  \"page\": 0,\n  \"size\": 20,\n  \"totalElements\": 0,\n  \"totalPages\": 0\n}"
+        },
+        {
+          "name": "400 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/asignaturas/:asignaturaId/solicitudes?page=-1&size=20&estado=PENDIENTE&tipo=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "asignaturas",
+                ":asignaturaId",
+                "solicitudes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "-1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "estado",
+                  "value": "PENDIENTE"
+                },
+                {
+                  "key": "tipo",
+                  "value": "INDIVIDUAL"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "asignaturaId",
+                  "value": "701"
+                }
+              ]
+            },
+            "description": "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Corrija la paginación.\",\n  \"ruta\": \"/api/v1/asignaturas/701/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"page\",\n      \"motivo\": \"Debe ser mayor o igual a cero.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/asignaturas/:asignaturaId/solicitudes?page=0&size=20&estado=PENDIENTE&tipo=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "asignaturas",
+                ":asignaturaId",
+                "solicitudes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "estado",
+                  "value": "PENDIENTE"
+                },
+                {
+                  "key": "tipo",
+                  "value": "INDIVIDUAL"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "asignaturaId",
+                  "value": "701"
+                }
+              ]
+            },
+            "description": "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer realm=\"sgra\""
+            }
+          ],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token válido.\",\n  \"ruta\": \"/api/v1/asignaturas/701/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "403 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/asignaturas/:asignaturaId/solicitudes?page=0&size=20&estado=PENDIENTE&tipo=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "asignaturas",
+                ":asignaturaId",
+                "solicitudes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "estado",
+                  "value": "PENDIENTE"
+                },
+                {
+                  "key": "tipo",
+                  "value": "INDIVIDUAL"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "asignaturaId",
+                  "value": "701"
+                }
+              ]
+            },
+            "description": "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Se requiere el rol ESTUDIANTE o DOCENTE.\",\n  \"ruta\": \"/api/v1/asignaturas/701/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "404 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/asignaturas/:asignaturaId/solicitudes?page=0&size=20&estado=PENDIENTE&tipo=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "asignaturas",
+                ":asignaturaId",
+                "solicitudes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "estado",
+                  "value": "PENDIENTE"
+                },
+                {
+                  "key": "tipo",
+                  "value": "INDIVIDUAL"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "asignaturaId",
+                  "value": "9999"
+                }
+              ]
+            },
+            "description": "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la asignatura.\",\n  \"ruta\": \"/api/v1/asignaturas/9999/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "500 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/asignaturas/:asignaturaId/solicitudes?page=0&size=20&estado=PENDIENTE&tipo=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "asignaturas",
+                ":asignaturaId",
+                "solicitudes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "estado",
+                  "value": "PENDIENTE"
+                },
+                {
+                  "key": "tipo",
+                  "value": "INDIVIDUAL"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "asignaturaId",
+                  "value": "701"
+                }
+              ]
+            },
+            "description": "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo completar la operación.\",\n  \"ruta\": \"/api/v1/asignaturas/701/solicitudes\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar una solicitud por ID",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "solicitudes",
+            ":solicitudId"
+          ],
+          "variable": [
+            {
+              "key": "solicitudId",
+              "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+            }
+          ]
+        },
+        "description": "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "200 pendiente",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"PENDIENTE\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": []\n}"
+        },
+        {
+          "name": "200 programada",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"EN_ESPERA_DE_ESPACIO\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": [],\n  \"sesionVigente\": {\n    \"id\": \"391d10a6-3803-4e14-b6b3-55a931e273ee\",\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:30\",\n    \"horaFin\": \"15:30\",\n    \"duracionMinutos\": 60,\n    \"modalidad\": \"PRESENCIAL\",\n    \"tipoEspacio\": \"LABORATORIO\"\n  }\n}"
+        },
+        {
+          "name": "400 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "abc"
+                }
+              ]
+            },
+            "description": "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Corrija el identificador.\",\n  \"ruta\": \"/api/v1/solicitudes/abc\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"solicitudId\",\n      \"motivo\": \"Debe ser un UUID.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer realm=\"sgra\""
+            }
+          ],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token válido.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "403 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Se requiere el rol ESTUDIANTE o DOCENTE.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "404 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb"
+                }
+              ]
+            },
+            "description": "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la solicitud.\",\n  \"ruta\": \"/api/v1/solicitudes/6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "500 error",
+          "originalRequest": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo completar la operación.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Cancelar o rechazar una solicitud pendiente",
+      "request": {
+        "method": "PATCH",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "solicitudes",
+            ":solicitudId"
+          ],
+          "variable": [
+            {
+              "key": "solicitudId",
+              "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+            }
+          ]
+        },
+        "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"CANCELADA\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "200 cancelada",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"CANCELADA\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": []\n}"
+        },
+        {
+          "name": "200 rechazada",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RECHAZADA\",\n  \"motivoRechazo\": \"La consulta corresponde a otra asignatura.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"RECHAZADA\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": [],\n  \"motivoRechazo\": \"La consulta corresponde a otra asignatura.\"\n}"
+        },
+        {
+          "name": "400 error",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"REALIZADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Estado solicitado inválido.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"estado\",\n      \"motivo\": \"Los estados admitidos son CANCELADA y RECHAZADA.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 error",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer realm=\"sgra\""
+            }
+          ],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token válido.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "403 error",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Solo el solicitante puede cancelar la solicitud.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "404 error",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb"
+                }
+              ]
+            },
+            "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la solicitud.\",\n  \"ruta\": \"/api/v1/solicitudes/6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "409 error",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CONFLICTO\",\n  \"mensaje\": \"La solicitud ya no está pendiente.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "500 error",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo completar la operación.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Aceptar una solicitud y programar su sesión",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "solicitudes",
+            ":solicitudId",
+            "sesiones",
+            "vigente"
+          ],
+          "variable": [
+            {
+              "key": "solicitudId",
+              "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+            }
+          ]
+        },
+        "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "response": [
+        {
+          "name": "200 reintento",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"EN_ESPERA_DE_ESPACIO\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": [],\n  \"sesionVigente\": {\n    \"id\": \"391d10a6-3803-4e14-b6b3-55a931e273ee\",\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:30\",\n    \"horaFin\": \"15:30\",\n    \"duracionMinutos\": 60,\n    \"modalidad\": \"PRESENCIAL\",\n    \"tipoEspacio\": \"LABORATORIO\"\n  }\n}"
+        },
+        {
+          "name": "201 presencial",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"EN_ESPERA_DE_ESPACIO\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": [],\n  \"sesionVigente\": {\n    \"id\": \"391d10a6-3803-4e14-b6b3-55a931e273ee\",\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:30\",\n    \"horaFin\": \"15:30\",\n    \"duracionMinutos\": 60,\n    \"modalidad\": \"PRESENCIAL\",\n    \"tipoEspacio\": \"LABORATORIO\"\n  }\n}"
+        },
+        {
+          "name": "201 virtual",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"VIRTUAL\",\n  \"enlaceVirtual\": \"https://reuniones.example.org/sgra/482\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente"
+            }
+          ],
+          "body": "{\n  \"id\": \"c4f2472b-3147-48f0-929e-0f79d84ea846\",\n  \"estado\": \"ACEPTADA\",\n  \"asignatura\": {\n    \"id\": 701,\n    \"nombre\": \"Aplicaciones Distribuidas\",\n    \"paralelo\": \"A\"\n  },\n  \"solicitante\": {\n    \"id\": \"e4ecd297-2d72-4ac9-aff1-445bcd54f58d\",\n    \"nombre\": \"Daniela Paredes Vera\"\n  },\n  \"docente\": {\n    \"id\": \"3cea328f-58f2-4a0f-be5d-3b58d0e5fd30\",\n    \"nombre\": \"Marco Cedeño Ruiz\",\n    \"correo\": \"marco.cedeno@example.edu\"\n  },\n  \"tipo\": \"INDIVIDUAL\",\n  \"creadaEn\": \"2026-12-04T16:30:00-05:00\",\n  \"motivo\": \"Necesito practicar pruebas de integración para servicios REST.\",\n  \"horarioPreferido\": {\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:00\",\n    \"horaFin\": \"16:00\"\n  },\n  \"participantes\": [],\n  \"sesionVigente\": {\n    \"id\": \"391d10a6-3803-4e14-b6b3-55a931e273ee\",\n    \"fecha\": \"2026-12-09\",\n    \"horaInicio\": \"14:30\",\n    \"horaFin\": \"15:30\",\n    \"duracionMinutos\": 60,\n    \"modalidad\": \"VIRTUAL\",\n    \"enlaceVirtual\": \"https://reuniones.example.org/sgra/482\"\n  }\n}"
+        },
+        {
+          "name": "400 error",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 0,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Corrija la duración.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"duracionMinutos\",\n      \"motivo\": \"Debe coincidir con la franja y ser positiva.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 error",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer realm=\"sgra\""
+            }
+          ],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token válido.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "403 error",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"Se requiere el rol DOCENTE.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "404 error",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró la solicitud.\",\n  \"ruta\": \"/api/v1/solicitudes/6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb/sesiones/vigente\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "409 error",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CONFLICTO\",\n  \"mensaje\": \"La franja se solapa con otra sesión activa del docente.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        },
+        {
+          "name": "500 error",
+          "originalRequest": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/:solicitudId/sesiones/vigente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                ":solicitudId",
+                "sesiones",
+                "vigente"
+              ],
+              "variable": [
+                {
+                  "key": "solicitudId",
+                  "value": "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                }
+              ]
+            },
+            "description": "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-09\",\n  \"horaInicio\": \"14:30\",\n  \"horaFin\": \"15:30\",\n  \"duracionMinutos\": 60,\n  \"modalidad\": \"PRESENCIAL\",\n  \"tipoEspacio\": \"LABORATORIO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo completar la operación.\",\n  \"ruta\": \"/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente\",\n  \"fechaHora\": \"2026-12-04T16:30:00-05:00\"\n}"
+        }
+      ]
+    }
+  ]
+}

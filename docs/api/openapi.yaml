@@ -1,0 +1,1432 @@
+openapi: "3.0.3"
+info:
+  title: "SGRA | API de solicitudes y sesiones de refuerzo"
+  version: "1.0.0"
+  description: "Contrato de servicio-refuerzos para el flujo de registro, seguimiento, decisión y programación inicial del Sistema de Gestión de Refuerzo Académico (SGRA). Los ejemplos utilizan datos sintéticos. El servidor indicado es el entorno local previsto."
+servers:
+  -
+    url: "http://127.0.0.1:8081"
+    description: "Desarrollo local de servicio-refuerzos"
+security:
+  -
+    bearerAuth: []
+tags:
+  -
+    name: "Solicitudes"
+    description: "Registro, consulta y decisiones de las solicitudes."
+  -
+    name: "Sesiones"
+    description: "Programación inicial del refuerzo."
+paths:
+  /api/v1/solicitudes:
+    post:
+      tags:
+        - "Solicitudes"
+      summary: "Registrar una solicitud de refuerzo"
+      description: "El solicitante se obtiene del JWT. La asignatura debe existir, pertenecer al período vigente y estar en su matrícula. El docente se toma de la asignación oficial del paralelo. Para una solicitud grupal se necesita al menos otro estudiante de la misma asignatura, curso y paralelo, excluido el solicitante y sin duplicados. El horario preferido es informativo y su fin debe ser posterior a su inicio. Envíe JSON para una solicitud sin archivo y multipart para adjuntar un documento. Con la misma Idempotency-Key, un reintento con datos y archivo idénticos devuelve el recurso existente sin crear otro. Para 200 se toma el estado vigente al repetir la solicitud. La misma clave y contenido distinto producen 409. El alcance de la clave es el estudiante autenticado; creación y reserva de clave son atómicas."
+      operationId: "registrarSolicitud"
+      x-requisitos-funcionales:
+        - "RF01"
+      x-roles:
+        - "ESTUDIANTE"
+      parameters:
+        -
+          name: "Idempotency-Key"
+          in: "header"
+          required: false
+          description: "Clave opcional delimitada al solicitante. Repita la misma clave y carga para recuperar la misma solicitud."
+          schema:
+            type: "string"
+            minLength: 1
+            maxLength: 100
+            pattern: "^[A-Za-z0-9._-]+$"
+          example: "solicitud-pruebas-rest-20261204"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistroSolicitud"
+            example:
+              asignaturaId: 701
+              tipo: "INDIVIDUAL"
+              motivo: "Necesito practicar pruebas de integración para servicios REST."
+              horarioPreferido:
+                fecha: "2026-12-09"
+                horaInicio: "14:00"
+                horaFin: "16:00"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RegistroConArchivo"
+            example:
+              datos:
+                asignaturaId: 701
+                tipo: "GRUPAL"
+                motivo: "Necesito practicar pruebas de integración para servicios REST."
+                horarioPreferido:
+                  fecha: "2026-12-09"
+                  horaInicio: "14:00"
+                  horaFin: "16:00"
+                participantesIds:
+                  - "62634a41-fe1a-4a5b-9b2a-e9bcf9a05636"
+              archivo: "guia-pruebas-rest.pdf"
+            encoding:
+              datos:
+                contentType: "application/json"
+              archivo:
+                contentType: "application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, image/jpeg, image/png"
+      responses:
+        "200":
+          description: "Reintento con una clave ya registrada y con el mismo contenido."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitud"
+              examples:
+                reintento:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "PENDIENTE"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+        "201":
+          description: "Solicitud registrada en estado PENDIENTE."
+          headers:
+            Location:
+              description: "URI relativa del recurso creado."
+              schema:
+                type: "string"
+              example: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitud"
+              examples:
+                individual:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "PENDIENTE"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+                grupalConArchivo:
+                  value:
+                    id: "06cc8703-1cb5-4973-bb22-e2b135dc49aa"
+                    estado: "PENDIENTE"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "GRUPAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes:
+                      -
+                        id: "62634a41-fe1a-4a5b-9b2a-e9bcf9a05636"
+                        nombre: "Emilio Véliz Mera"
+                    archivoApoyo:
+                      nombre: "guia-pruebas-rest.pdf"
+                      tipoMime: "application/pdf"
+                      tamanoBytes: 184230
+        "400":
+          description: "Solicitud incompleta, no elegible o con archivo inválido."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "SOLICITUD_INVALIDA"
+                    mensaje: "Corrija los datos de la solicitud."
+                    ruta: "/api/v1/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+                    detalles:
+                      -
+                        campo: "motivo"
+                        motivo: "Debe tener al menos 10 caracteres sin espacios en los extremos."
+        "401":
+          description: "JWT ausente, vencido o inválido."
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: "string"
+              example: "Bearer realm=\"sgra\""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "NO_AUTENTICADO"
+                    mensaje: "Se requiere un token válido."
+                    ruta: "/api/v1/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "403":
+          description: "El rol autenticado no puede registrar solicitudes."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ACCESO_DENEGADO"
+                    mensaje: "Se requiere el rol ESTUDIANTE."
+                    ruta: "/api/v1/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "404":
+          description: "La asignatura no existe en el catálogo."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "RECURSO_NO_ENCONTRADO"
+                    mensaje: "No se encontró la asignatura."
+                    ruta: "/api/v1/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "409":
+          description: "Clave de idempotencia reutilizada con contenido distinto."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "CONFLICTO"
+                    mensaje: "La clave ya está vinculada a una solicitud distinta."
+                    ruta: "/api/v1/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "500":
+          description: "Fallo inesperado del servicio."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ERROR_INTERNO"
+                    mensaje: "No se pudo completar la operación."
+                    ruta: "/api/v1/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "503":
+          description: "El servicio académico no pudo comprobar la asignatura o la matrícula."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "SERVICIO_ACADEMICO_NO_DISPONIBLE"
+                    mensaje: "La verificación académica no está disponible."
+                    ruta: "/api/v1/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+  /api/v1/asignaturas/{asignaturaId}/solicitudes:
+    get:
+      tags:
+        - "Solicitudes"
+      summary: "Listar solicitudes de una asignatura"
+      description: "El estudiante ve sus solicitudes y las grupales en las que participa. El docente ve las asignadas a su cuenta y puede filtrar PENDIENTE para revisarlas. Orden por fecha de creación descendente y, en empate, ID ascendente. Los filtros se aplican antes de contar y paginar. Para una asignatura accesible, una página sin coincidencias devuelve 200 con items vacío. Una asignatura inexistente o fuera del ámbito del usuario devuelve 404."
+      operationId: "listarSolicitudesPorAsignatura"
+      x-requisitos-funcionales:
+        - "RF02"
+        - "RF06"
+      x-roles:
+        - "ESTUDIANTE"
+        - "DOCENTE"
+      parameters:
+        -
+          name: "asignaturaId"
+          in: "path"
+          required: true
+          description: "Identificador del catálogo académico."
+          schema:
+            type: "integer"
+            format: "int32"
+            minimum: 1
+          example: 701
+        -
+          name: "page"
+          in: "query"
+          required: false
+          description: "Índice de página desde cero."
+          schema:
+            type: "integer"
+            format: "int32"
+            minimum: 0
+            default: 0
+          example: 0
+        -
+          name: "size"
+          in: "query"
+          required: false
+          description: "Cantidad máxima de elementos por página."
+          schema:
+            type: "integer"
+            format: "int32"
+            minimum: 1
+            default: 20
+            maximum: 100
+          example: 20
+        -
+          name: "estado"
+          in: "query"
+          required: false
+          description: "Filtra por estado."
+          schema:
+            $ref: "#/components/schemas/EstadoSolicitud"
+          example: "PENDIENTE"
+        -
+          name: "tipo"
+          in: "query"
+          required: false
+          description: "Filtra por tipo de solicitud."
+          schema:
+            type: "string"
+            enum:
+              - "INDIVIDUAL"
+              - "GRUPAL"
+          example: "INDIVIDUAL"
+      responses:
+        "200":
+          description: "Página de solicitudes visibles."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginaSolicitudes"
+              examples:
+                conResultados:
+                  value:
+                    items:
+                      -
+                        id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                        estado: "PENDIENTE"
+                        asignatura:
+                          id: 701
+                          nombre: "Aplicaciones Distribuidas"
+                          paralelo: "A"
+                        solicitante:
+                          id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                          nombre: "Daniela Paredes Vera"
+                        docente:
+                          id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                          nombre: "Marco Cedeño Ruiz"
+                          correo: "marco.cedeno@example.edu"
+                        tipo: "INDIVIDUAL"
+                        creadaEn: "2026-12-04T16:30:00-05:00"
+                    page: 0
+                    size: 20
+                    totalElements: 1
+                    totalPages: 1
+                sinCoincidencias:
+                  value:
+                    items: []
+                    page: 0
+                    size: 20
+                    totalElements: 0
+                    totalPages: 0
+        "400":
+          description: "Identificador, filtro o paginación inválidos."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "SOLICITUD_INVALIDA"
+                    mensaje: "Corrija la paginación."
+                    ruta: "/api/v1/asignaturas/701/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+                    detalles:
+                      -
+                        campo: "page"
+                        motivo: "Debe ser mayor o igual a cero."
+        "401":
+          description: "JWT ausente, vencido o inválido."
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: "string"
+              example: "Bearer realm=\"sgra\""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "NO_AUTENTICADO"
+                    mensaje: "Se requiere un token válido."
+                    ruta: "/api/v1/asignaturas/701/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "403":
+          description: "Rol sin acceso al listado."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ACCESO_DENEGADO"
+                    mensaje: "Se requiere el rol ESTUDIANTE o DOCENTE."
+                    ruta: "/api/v1/asignaturas/701/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "404":
+          description: "Asignatura inexistente o fuera del ámbito del usuario."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "RECURSO_NO_ENCONTRADO"
+                    mensaje: "No se encontró la asignatura."
+                    ruta: "/api/v1/asignaturas/9999/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "500":
+          description: "Fallo inesperado del servicio."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ERROR_INTERNO"
+                    mensaje: "No se pudo completar la operación."
+                    ruta: "/api/v1/asignaturas/701/solicitudes"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+  /api/v1/solicitudes/{solicitudId}:
+    get:
+      tags:
+        - "Solicitudes"
+      summary: "Consultar una solicitud por ID"
+      description: "Acceso limitado al solicitante, a los participantes y al docente asignado, según el rol del JWT. Devuelve la solicitud y, si existe, la sesión vigente. Si todavía no hay programación se omite sesionVigente. En una sesión virtual el enlace puede estar pendiente; en una presencial el espacio puede estar pendiente. El detalle refleja la programación vigente al momento de la consulta."
+      operationId: "consultarSolicitud"
+      x-requisitos-funcionales:
+        - "RF02"
+        - "RF04"
+        - "RF06"
+      x-roles:
+        - "ESTUDIANTE"
+        - "DOCENTE"
+      parameters:
+        -
+          name: "solicitudId"
+          in: "path"
+          required: true
+          description: "Identificador de la solicitud."
+          schema:
+            type: "string"
+            format: "uuid"
+          example: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+      responses:
+        "200":
+          description: "Detalle de la solicitud visible."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitud"
+              examples:
+                pendiente:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "PENDIENTE"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+                programada:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "EN_ESPERA_DE_ESPACIO"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+                    sesionVigente:
+                      id: "391d10a6-3803-4e14-b6b3-55a931e273ee"
+                      fecha: "2026-12-09"
+                      horaInicio: "14:30"
+                      horaFin: "15:30"
+                      duracionMinutos: 60
+                      modalidad: "PRESENCIAL"
+                      tipoEspacio: "LABORATORIO"
+        "400":
+          description: "El identificador no tiene formato UUID."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "SOLICITUD_INVALIDA"
+                    mensaje: "Corrija el identificador."
+                    ruta: "/api/v1/solicitudes/abc"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+                    detalles:
+                      -
+                        campo: "solicitudId"
+                        motivo: "Debe ser un UUID."
+        "401":
+          description: "JWT ausente, vencido o inválido."
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: "string"
+              example: "Bearer realm=\"sgra\""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "NO_AUTENTICADO"
+                    mensaje: "Se requiere un token válido."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "403":
+          description: "Rol sin acceso al detalle."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ACCESO_DENEGADO"
+                    mensaje: "Se requiere el rol ESTUDIANTE o DOCENTE."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "404":
+          description: "Solicitud inexistente o fuera del ámbito del usuario."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "RECURSO_NO_ENCONTRADO"
+                    mensaje: "No se encontró la solicitud."
+                    ruta: "/api/v1/solicitudes/6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "500":
+          description: "Fallo inesperado del servicio."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ERROR_INTERNO"
+                    mensaje: "No se pudo completar la operación."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+    patch:
+      tags:
+        - "Solicitudes"
+      summary: "Cancelar o rechazar una solicitud pendiente"
+      description: "El cliente envía la modificación al confirmar. CANCELADA está disponible únicamente para el estudiante que registró la solicitud; RECHAZADA, para el docente asignado, con motivo opcional y aviso al solicitante. Ambas transiciones exigen el estado PENDIENTE al guardar. La comprobación de estado y la escritura son atómicas. La solicitud se conserva y se registra la acción para auditoría. Un participante invitado no puede cancelar."
+      operationId: "cambiarEstadoSolicitud"
+      x-requisitos-funcionales:
+        - "RF03"
+        - "RF06"
+      x-roles:
+        - "ESTUDIANTE"
+        - "DOCENTE"
+      parameters:
+        -
+          name: "solicitudId"
+          in: "path"
+          required: true
+          description: "Identificador de la solicitud."
+          schema:
+            type: "string"
+            format: "uuid"
+          example: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CambioEstado"
+            examples:
+              cancelacion:
+                value:
+                  estado: "CANCELADA"
+              rechazo:
+                value:
+                  estado: "RECHAZADA"
+                  motivoRechazo: "La consulta corresponde a otra asignatura."
+      responses:
+        "200":
+          description: "Estado actualizado."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitud"
+              examples:
+                cancelada:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "CANCELADA"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+                rechazada:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "RECHAZADA"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+                    motivoRechazo: "La consulta corresponde a otra asignatura."
+        "400":
+          description: "Cuerpo inválido, motivo no permitido o identificador inválido."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "SOLICITUD_INVALIDA"
+                    mensaje: "Estado solicitado inválido."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+                    detalles:
+                      -
+                        campo: "estado"
+                        motivo: "Los estados admitidos son CANCELADA y RECHAZADA."
+        "401":
+          description: "JWT ausente, vencido o inválido."
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: "string"
+              example: "Bearer realm=\"sgra\""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "NO_AUTENTICADO"
+                    mensaje: "Se requiere un token válido."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "403":
+          description: "El rol o vínculo no autoriza la transición para una solicitud visible."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ACCESO_DENEGADO"
+                    mensaje: "Solo el solicitante puede cancelar la solicitud."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "404":
+          description: "Solicitud inexistente o fuera del ámbito del usuario."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "RECURSO_NO_ENCONTRADO"
+                    mensaje: "No se encontró la solicitud."
+                    ruta: "/api/v1/solicitudes/6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "409":
+          description: "La solicitud dejó de estar PENDIENTE."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "CONFLICTO"
+                    mensaje: "La solicitud ya no está pendiente."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "500":
+          description: "Fallo inesperado del servicio."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ERROR_INTERNO"
+                    mensaje: "No se pudo completar la operación."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+  /api/v1/solicitudes/{solicitudId}/sesiones/vigente:
+    put:
+      tags:
+        - "Sesiones"
+      summary: "Aceptar una solicitud y programar su sesión"
+      description: "Solo el docente asignado puede crear la programación inicial si la solicitud sigue PENDIENTE. Los horarios usan la hora local de Ecuador continental (America/Guayaquil). La fecha y franja son obligatorias; la hora de fin debe superar a la de inicio, la duración debe coincidir con el intervalo y no puede haber solapamiento con otra sesión activa del docente. PRESENCIAL requiere tipoEspacio y genera una reserva por el cupo de participantes más el solicitante, con estado EN_ESPERA_DE_ESPACIO. VIRTUAL omite tipoEspacio, cuando se conoce admite un enlace HTTPS y deja la solicitud ACEPTADA. Si se repite la misma programación mientras siga vigente, devuelve 200 sin generar otra sesión ni otra reserva. Una programación distinta sobre una sesión existente da 409. La validación, la programación, la transición y, cuando aplica, el registro de la reserva se confirman como una sola operación."
+      operationId: "programarSesion"
+      x-requisitos-funcionales:
+        - "RF06"
+        - "RF07"
+      x-roles:
+        - "DOCENTE"
+      parameters:
+        -
+          name: "solicitudId"
+          in: "path"
+          required: true
+          description: "Identificador de la solicitud."
+          schema:
+            type: "string"
+            format: "uuid"
+          example: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Programacion"
+            examples:
+              presencial:
+                value:
+                  fecha: "2026-12-09"
+                  horaInicio: "14:30"
+                  horaFin: "15:30"
+                  duracionMinutos: 60
+                  modalidad: "PRESENCIAL"
+                  tipoEspacio: "LABORATORIO"
+              virtual:
+                value:
+                  fecha: "2026-12-09"
+                  horaInicio: "14:30"
+                  horaFin: "15:30"
+                  duracionMinutos: 60
+                  modalidad: "VIRTUAL"
+                  enlaceVirtual: "https://reuniones.example.org/sgra/482"
+      responses:
+        "200":
+          description: "La programación solicitada ya está vigente."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitud"
+              examples:
+                reintento:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "EN_ESPERA_DE_ESPACIO"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+                    sesionVigente:
+                      id: "391d10a6-3803-4e14-b6b3-55a931e273ee"
+                      fecha: "2026-12-09"
+                      horaInicio: "14:30"
+                      horaFin: "15:30"
+                      duracionMinutos: 60
+                      modalidad: "PRESENCIAL"
+                      tipoEspacio: "LABORATORIO"
+        "201":
+          description: "Programación inicial registrada."
+          headers:
+            Location:
+              description: "URI relativa del recurso creado."
+              schema:
+                type: "string"
+              example: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitud"
+              examples:
+                presencial:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "EN_ESPERA_DE_ESPACIO"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+                    sesionVigente:
+                      id: "391d10a6-3803-4e14-b6b3-55a931e273ee"
+                      fecha: "2026-12-09"
+                      horaInicio: "14:30"
+                      horaFin: "15:30"
+                      duracionMinutos: 60
+                      modalidad: "PRESENCIAL"
+                      tipoEspacio: "LABORATORIO"
+                virtual:
+                  value:
+                    id: "c4f2472b-3147-48f0-929e-0f79d84ea846"
+                    estado: "ACEPTADA"
+                    asignatura:
+                      id: 701
+                      nombre: "Aplicaciones Distribuidas"
+                      paralelo: "A"
+                    solicitante:
+                      id: "e4ecd297-2d72-4ac9-aff1-445bcd54f58d"
+                      nombre: "Daniela Paredes Vera"
+                    docente:
+                      id: "3cea328f-58f2-4a0f-be5d-3b58d0e5fd30"
+                      nombre: "Marco Cedeño Ruiz"
+                      correo: "marco.cedeno@example.edu"
+                    tipo: "INDIVIDUAL"
+                    creadaEn: "2026-12-04T16:30:00-05:00"
+                    motivo: "Necesito practicar pruebas de integración para servicios REST."
+                    horarioPreferido:
+                      fecha: "2026-12-09"
+                      horaInicio: "14:00"
+                      horaFin: "16:00"
+                    participantes: []
+                    sesionVigente:
+                      id: "391d10a6-3803-4e14-b6b3-55a931e273ee"
+                      fecha: "2026-12-09"
+                      horaInicio: "14:30"
+                      horaFin: "15:30"
+                      duracionMinutos: 60
+                      modalidad: "VIRTUAL"
+                      enlaceVirtual: "https://reuniones.example.org/sgra/482"
+        "400":
+          description: "Identificador o datos de programación inválidos."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "SOLICITUD_INVALIDA"
+                    mensaje: "Corrija la duración."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+                    detalles:
+                      -
+                        campo: "duracionMinutos"
+                        motivo: "Debe coincidir con la franja y ser positiva."
+        "401":
+          description: "JWT ausente, vencido o inválido."
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: "string"
+              example: "Bearer realm=\"sgra\""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "NO_AUTENTICADO"
+                    mensaje: "Se requiere un token válido."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "403":
+          description: "El rol autenticado no puede programar sesiones."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ACCESO_DENEGADO"
+                    mensaje: "Se requiere el rol DOCENTE."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "404":
+          description: "Solicitud inexistente o sin asignación al docente autenticado."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "RECURSO_NO_ENCONTRADO"
+                    mensaje: "No se encontró la solicitud."
+                    ruta: "/api/v1/solicitudes/6d5e0849-e4d9-4cc4-8cb8-1066dc7433cb/sesiones/vigente"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "409":
+          description: "Conflicto de horario, de estado o de programación vigente."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "CONFLICTO"
+                    mensaje: "La franja se solapa con otra sesión activa del docente."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+        "500":
+          description: "Fallo inesperado del servicio."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                error:
+                  value:
+                    codigo: "ERROR_INTERNO"
+                    mensaje: "No se pudo completar la operación."
+                    ruta: "/api/v1/solicitudes/c4f2472b-3147-48f0-929e-0f79d84ea846/sesiones/vigente"
+                    fechaHora: "2026-12-04T16:30:00-05:00"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: "http"
+      scheme: "bearer"
+      bearerFormat: "JWT"
+      description: "JWT válido con identidad y rol. Además del rol se comprueba el ámbito de cada recurso."
+  schemas:
+    EstadoSolicitud:
+      type: "string"
+      enum:
+        - "PENDIENTE"
+        - "EN_ESPERA_DE_ESPACIO"
+        - "ACEPTADA"
+        - "REPROGRAMADA"
+        - "CANCELADA"
+        - "REALIZADA"
+        - "RECHAZADA"
+    Asignatura:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "id"
+        - "nombre"
+        - "paralelo"
+      properties:
+        id:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+        nombre:
+          type: "string"
+        paralelo:
+          type: "string"
+    Persona:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "id"
+        - "nombre"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        nombre:
+          type: "string"
+    Docente:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "id"
+        - "nombre"
+        - "correo"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        nombre:
+          type: "string"
+        correo:
+          type: "string"
+          format: "email"
+    HorarioPreferido:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "fecha"
+        - "horaInicio"
+        - "horaFin"
+      properties:
+        fecha:
+          type: "string"
+          format: "date"
+        horaInicio:
+          type: "string"
+          pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+        horaFin:
+          type: "string"
+          pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+    RegistroSolicitud:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "asignaturaId"
+        - "tipo"
+        - "motivo"
+        - "horarioPreferido"
+      properties:
+        asignaturaId:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+        tipo:
+          type: "string"
+          enum:
+            - "INDIVIDUAL"
+            - "GRUPAL"
+        motivo:
+          type: "string"
+          minLength: 10
+          description: "Mínimo 10 caracteres después de retirar espacios en los extremos."
+        horarioPreferido:
+          $ref: "#/components/schemas/HorarioPreferido"
+        participantesIds:
+          type: "array"
+          items:
+            type: "string"
+            format: "uuid"
+          uniqueItems: true
+          description: "Compañeros invitados. Omita el campo o envíe un arreglo vacío para tipo INDIVIDUAL."
+    RegistroConArchivo:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "datos"
+        - "archivo"
+      properties:
+        datos:
+          $ref: "#/components/schemas/RegistroSolicitud"
+        archivo:
+          type: "string"
+          format: "binary"
+          description: "PDF, DOCX, XLSX, JPG o PNG. Máximo 10 000 000 bytes."
+    ArchivoApoyo:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "nombre"
+        - "tipoMime"
+        - "tamanoBytes"
+      properties:
+        nombre:
+          type: "string"
+          minLength: 1
+        tipoMime:
+          type: "string"
+          minLength: 1
+        tamanoBytes:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+          maximum: 10000000
+    CambioEstado:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "estado"
+      properties:
+        estado:
+          type: "string"
+          enum:
+            - "CANCELADA"
+            - "RECHAZADA"
+        motivoRechazo:
+          type: "string"
+          minLength: 1
+          description: "Opcional cuando estado es RECHAZADA."
+    Programacion:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "fecha"
+        - "horaInicio"
+        - "horaFin"
+        - "duracionMinutos"
+        - "modalidad"
+      properties:
+        fecha:
+          type: "string"
+          format: "date"
+        horaInicio:
+          type: "string"
+          pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+        horaFin:
+          type: "string"
+          pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+        duracionMinutos:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+        modalidad:
+          type: "string"
+          enum:
+            - "PRESENCIAL"
+            - "VIRTUAL"
+        tipoEspacio:
+          type: "string"
+          enum:
+            - "AULA"
+            - "LABORATORIO"
+        enlaceVirtual:
+          type: "string"
+          format: "uri"
+          pattern: "^https://"
+          description: "URL HTTPS opcional para modalidad VIRTUAL."
+    Sesion:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "id"
+        - "fecha"
+        - "horaInicio"
+        - "horaFin"
+        - "duracionMinutos"
+        - "modalidad"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        fecha:
+          type: "string"
+          format: "date"
+        horaInicio:
+          type: "string"
+          pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+        horaFin:
+          type: "string"
+          pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+        duracionMinutos:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+        modalidad:
+          type: "string"
+          enum:
+            - "PRESENCIAL"
+            - "VIRTUAL"
+        tipoEspacio:
+          type: "string"
+          enum:
+            - "AULA"
+            - "LABORATORIO"
+        enlaceVirtual:
+          type: "string"
+          format: "uri"
+          pattern: "^https://"
+          description: "URL HTTPS opcional para modalidad VIRTUAL."
+        espacioAsignado:
+          type: "string"
+          minLength: 1
+          description: "Visible cuando se confirma la reserva física."
+      description: "El enlace de una sesión virtual se omite cuando aún está pendiente. Para una presencial, espacioAsignado se omite hasta la confirmación de la reserva."
+    SolicitudResumen:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "id"
+        - "estado"
+        - "asignatura"
+        - "solicitante"
+        - "docente"
+        - "tipo"
+        - "creadaEn"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        estado:
+          $ref: "#/components/schemas/EstadoSolicitud"
+        asignatura:
+          $ref: "#/components/schemas/Asignatura"
+        solicitante:
+          $ref: "#/components/schemas/Persona"
+        docente:
+          $ref: "#/components/schemas/Docente"
+        tipo:
+          type: "string"
+          enum:
+            - "INDIVIDUAL"
+            - "GRUPAL"
+        creadaEn:
+          type: "string"
+          format: "date-time"
+    PaginaSolicitudes:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "items"
+        - "page"
+        - "size"
+        - "totalElements"
+        - "totalPages"
+      properties:
+        items:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/SolicitudResumen"
+        page:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        size:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        totalPages:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+    DetalleError:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "campo"
+        - "motivo"
+      properties:
+        campo:
+          type: "string"
+        motivo:
+          type: "string"
+    Error:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "codigo"
+        - "mensaje"
+        - "ruta"
+        - "fechaHora"
+      properties:
+        codigo:
+          type: "string"
+          enum:
+            - "SOLICITUD_INVALIDA"
+            - "NO_AUTENTICADO"
+            - "ACCESO_DENEGADO"
+            - "RECURSO_NO_ENCONTRADO"
+            - "CONFLICTO"
+            - "ERROR_INTERNO"
+            - "SERVICIO_ACADEMICO_NO_DISPONIBLE"
+        mensaje:
+          type: "string"
+          minLength: 1
+        ruta:
+          type: "string"
+          pattern: "^/api/v1/"
+        fechaHora:
+          type: "string"
+          format: "date-time"
+        detalles:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/DetalleError"
+          minItems: 1
+    Solicitud:
+      type: "object"
+      additionalProperties: false
+      required:
+        - "id"
+        - "estado"
+        - "asignatura"
+        - "solicitante"
+        - "docente"
+        - "tipo"
+        - "creadaEn"
+        - "motivo"
+        - "horarioPreferido"
+        - "participantes"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        estado:
+          $ref: "#/components/schemas/EstadoSolicitud"
+        asignatura:
+          $ref: "#/components/schemas/Asignatura"
+        solicitante:
+          $ref: "#/components/schemas/Persona"
+        docente:
+          $ref: "#/components/schemas/Docente"
+        tipo:
+          type: "string"
+          enum:
+            - "INDIVIDUAL"
+            - "GRUPAL"
+        creadaEn:
+          type: "string"
+          format: "date-time"
+        motivo:
+          type: "string"
+        horarioPreferido:
+          $ref: "#/components/schemas/HorarioPreferido"
+        participantes:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Persona"
+        archivoApoyo:
+          $ref: "#/components/schemas/ArchivoApoyo"
+        sesionVigente:
+          $ref: "#/components/schemas/Sesion"
+        motivoRechazo:
+          type: "string"

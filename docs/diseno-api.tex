@@ -1,0 +1,74 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.05cm]{geometry}
+\usepackage{array,booktabs,tabularx}
+\usepackage{xcolor,hyperref}
+\definecolor{acento}{HTML}{15435B}
+\definecolor{texto}{HTML}{1A242B}
+\hypersetup{colorlinks=true,urlcolor=acento,pdftitle={GA-TL-03 - Diseño REST del SGRA}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\bloque}[1]{\par\medskip{\large\bfseries\color{acento}#1}\par\smallskip}
+
+\begin{document}
+\color{texto}
+{\small\bfseries\color{acento} APLICACIONES DISTRIBUIDAS \enspace / \enspace GA-TL-03 \enspace / \enspace SEMANA 6}\par
+\vspace{5pt}
+{\LARGE\bfseries Diseño del API de refuerzos académicos}\par
+{\normalsize Sistema de Gestión de Refuerzo Académico (SGRA) \enspace\textbar\enspace UTEQ}
+
+\bloque{Alcance}
+El contrato OpenAPI 3.0 de \texttt{servicio-refuerzos} cubre el ciclo desde la solicitud del estudiante hasta la programación inicial por el docente. Toma los requisitos del \href{https://github.com/Yukisan-uwo/PFC-SGRA/blob/main/docs/secciones/06-requisitos.tex}{catálogo funcional del PFC} y la comunicación REST/HTTP del \href{https://github.com/Yukisan-uwo/PFC-SGRA/blob/main/docs/adr/ADR-002-mecanismo-comunicacion.md}{ADR-002}.
+
+\bloque{Decisiones de diseño}
+\textbf{Recursos y métodos.} Las colecciones \texttt{solicitudes}, \texttt{asignaturas} y \texttt{sesiones} se nombran en plural y usan el prefijo \texttt{/api/v1}. \texttt{POST} registra solicitudes. \texttt{GET} consulta la colección por asignatura o el detalle por identificador. \texttt{PATCH} actualiza el estado de una solicitud pendiente y conserva el registro. \texttt{PUT} guarda la programación inicial en un URI estable por solicitud. La aceptación y la programación se confirman juntas. Repetir la misma programación vigente recupera el resultado sin duplicar sesiones ni reservas.
+
+\textbf{Paginación y acceso.} El listado usa \texttt{page} desde 0 y \texttt{size} de 1 a 100, por defecto 20. Aplica los filtros de estado y tipo dentro del ámbito del usuario. Todas las operaciones usan Bearer JWT según el taller. El contrato exige rol y vínculo con el recurso para proteger solicitudes de terceros. Los ejemplos usan la dirección local prevista para el servicio y datos sintéticos.
+
+\textbf{Estados HTTP.} \texttt{200} devuelve el resultado de una consulta, transición o reintento equivalente. \texttt{201} indica la creación de una solicitud o programación. \texttt{400} identifica datos o filtros inválidos. \texttt{401} indica JWT ausente o inválido y \texttt{403}, acción prohibida para un usuario autenticado. \texttt{404} identifica un recurso ausente o fuera del ámbito visible. Un listado accesible sin coincidencias devuelve \texttt{200} con una página vacía. \texttt{409} distingue conflictos de estado, horario o idempotencia. \texttt{500} cubre fallos inesperados y \texttt{503}, indisponibilidad de la verificación académica al registrar.
+
+\textbf{Errores.} Todas las operaciones comparten el esquema \texttt{Error} con \texttt{codigo}, \texttt{mensaje}, \texttt{ruta} y \texttt{fechaHora}. \texttt{detalles} puede identificar el campo que requiere corrección. El código permite tratar los errores de manera uniforme sin exponer información interna.
+
+\bloque{Trazabilidad funcional}
+{\small
+\begin{tabularx}{\linewidth}{@{}L{1.25cm}L{6.55cm}Y@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Requisito que atiende}\\
+\midrule
+\texttt{POST} & \path|/api/v1/solicitudes| & \textbf{RF01.} Registrar una solicitud con asignatura, motivo y horario de preferencia.\\
+\texttt{GET} & \path|/api/v1/asignaturas/|\newline\path|{asignaturaId}/solicitudes| & \textbf{RF02, RF06.} Consultar solicitudes visibles o revisar pendientes asignadas al docente.\\
+\texttt{GET} & \path|/api/v1/solicitudes/{solicitudId}| & \textbf{RF02, RF04, RF06.} Consultar estado, sesión vigente y datos de revisión.\\
+\texttt{PATCH} & \path|/api/v1/solicitudes/{solicitudId}| & \textbf{RF03, RF06.} Cancelar como solicitante o rechazar como docente asignado.\\
+\texttt{PUT} & \path|/api/v1/solicitudes/{solicitudId}/|\newline\path|sesiones/vigente| & \textbf{RF06, RF07.} Aceptar y fijar fecha, franja, duración y modalidad de la sesión.\\
+\bottomrule
+\end{tabularx}
+}
+
+\newpage
+\bloque{Aportes de los integrantes}
+El historial del contrato o de la colección acredita el aporte que publique cada integrante. La tabla registra el estado al preparar esta versión.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}L{4.8cm}L{3.5cm}Y@{}}
+\toprule
+\textbf{Integrante} & \textbf{Rol en el PFC} & \textbf{Aporte del taller}\\
+\midrule
+Lombeida Escaleras Bryan Humberto & Arquitectura & Pendiente de registro mediante commit propio.\\
+Coronel Gomez Khriz Alexander & Desarrollo & Solicitó la preparación asistida de esta entrega. Aporte individual en Git pendiente de acreditar.\\
+Zambrano Parraga Luis Mario & Calidad & Pendiente de registro mediante commit propio.\\
+Toaquiza Zambrano Belinda Betzabeth & Documentación & Pendiente de registro mediante commit propio.\\
+\bottomrule
+\end{tabularx}
+}
+
+\bloque{Declaración de uso de inteligencia artificial}
+Se utilizó OpenAI Codex por solicitud de Khriz Coronel para analizar los requisitos del PFC, preparar el contrato y los ejemplos de Postman, revisar su correspondencia, cargar el YAML en Swagger Editor y redactar y compilar este informe. Los ejemplos emplean datos sintéticos. Los aportes y el uso de IA de los demás integrantes requieren su propia declaración.
+
+\bloque{Revisión antes de PE-U2}
+La documentación incluye la captura del contrato cargado en Swagger Editor. Después de la revisión docente, el equipo aplicará los cambios en el contrato y la colección y responderá el issue indicando los ajustes antes de la implementación.
+\end{document}
