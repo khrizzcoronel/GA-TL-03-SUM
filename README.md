@@ -1,6 +1,6 @@
 # GA-TL-03 · Contrato REST del SGRA
 
-Taller de Aplicaciones Distribuidas, séptimo semestre, paralelo A. El contrato de **servicio-refuerzos** cubre el registro, seguimiento, decisión y programación inicial de solicitudes de refuerzo académico.
+Entrega individual de **Coronel Gomez Khriz Alexander** para Aplicaciones Distribuidas, séptimo semestre, paralelo A. El contrato de **servicio-refuerzos** cubre el registro, seguimiento, decisión y programación inicial de solicitudes de refuerzo académico.
 
 El [catálogo de requisitos del PFC-SGRA](https://github.com/Yukisan-uwo/PFC-SGRA/blob/main/docs/secciones/06-requisitos.tex) y el [ADR-002](https://github.com/Yukisan-uwo/PFC-SGRA/blob/main/docs/adr/ADR-002-mecanismo-comunicacion.md) son las referencias de requisitos y comunicación.
 
@@ -28,5 +28,5 @@ En [Swagger Editor](https://editor.swagger.io/), elegir **File → Import File**
 
 El contrato y los ejemplos describen el comportamiento previsto para PE-U2.
 
-Cada integrante registra su aporte con un commit propio en el YAML o la colección. Una vez que el docente publique la retroalimentación en un issue, el equipo actualiza los entregables y responde indicando los cambios antes de PE-U2.
+La colección de Postman identifica al estudiante responsable de la entrega. Una vez que el docente publique la retroalimentación en un issue, el estudiante actualizará los entregables y responderá indicando los cambios antes de PE-U2.
 

@@ -2,7 +2,7 @@
   "info": {
     "name": "SGRA | Servicio de refuerzos (GA-TL-03)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Ejemplos del contrato openapi.yaml. Seleccione el entorno SGRA local. Use un JWT del rol y usuario de cada caso para ejecutar contra un servidor. Los ejemplos se pueden leer sin ejecutar las solicitudes. Para enviar el ejemplo multipart, seleccione un archivo local permitido."
+    "description": "Entrega individual de Coronel Gomez Khriz Alexander. Ejemplos del contrato openapi.yaml. Seleccione el entorno SGRA local. Use un JWT del rol y usuario de cada caso para ejecutar contra un servidor. Los ejemplos se pueden leer sin ejecutar las solicitudes. Para enviar el ejemplo multipart, seleccione un archivo local permitido."
   },
   "auth": {
     "type": "bearer",
